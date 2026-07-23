@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Details</title>
+
+    <script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="page-shell">
+
+        <header class="top-header glass-panel">
+            <div class="brand-area">
+                <div class="brand-icon">⌁</div>
+
+                <div class="brand-text">
+                    <h1>Saved Report Details</h1>
+                    <p>View cleaned records, business insights, and report summary.</p>
+                </div>
+            </div>
+
+            <div class="detail-actions">
+                <a class="secondary-btn" href="/">← Back to Dashboard</a>
+                <a class="download-btn" href="/report/{{ report.id }}/download">Download Cleaned CSV</a>
+
+                <form method="POST" action="/report/{{ report.id }}/delete">
+                    <button class="danger-btn" type="submit"
+                        onclick="return confirm('Are you sure you want to delete this report?');">
+                        Delete Report
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <main class="detail-grid">
+
+            <section class="report-info-card glass-panel">
+                <h2 class="section-title">Report Information</h2>
+
+                <div class="report-info-grid">
+                    <div class="info-mini-card">
+                        <span>Report ID</span>
+                        <strong>{{ report.id }}</strong>
+                    </div>
+
+                    <div class="info-mini-card">
+                        <span>File Name</span>
+                        <strong>{{ report.filename }}</strong>
+                    </div>
+
+                    <div class="info-mini-card">
+                        <span>Uploaded At</span>
+                        <strong>{{ report.uploaded_at }}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="section-title">Report Summary</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel">
+                        <div class="stat-card-top">
+                            <h3>Total Revenue</h3>
+                            <div class="stat-icon">$</div>
+                        </div>
+                        <p>{{ report.total_revenue }}</p>
+                    </div>
+
+                    <div class="stat-card glass-panel">
+                        <div class="stat-card-top">
+                            <h3>Total Orders</h3>
+                            <div class="stat-icon">▣</div>
+                        </div>
+                        <p>{{ report.total_orders }}</p>
+                    </div>
+
+                    <div class="stat-card glass-panel">
+                        <div class="stat-card-top">
+                            <h3>Total Quantity</h3>
+                            <div class="stat-icon">□</div>
+                        </div>
+                        <p>{{ report.total_quantity }}</p>
+                    </div>
+
+                    <div class="stat-card glass-panel">
+                        <div class="stat-card-top">
+                            <h3>Average Order Value</h3>
+                            <div class="stat-icon">↗</div>
+                        </div>
+                        <p>{{ report.average_order_value }}</p>
+                    </div>
+
+                    <div class="stat-card glass-panel">
+                        <div class="stat-card-top">
+                            <h3>Best Product</h3>
+                            <div class="stat-icon">★</div>
+                        </div>
+                        <p>{{ report.best_product }}</p>
+                    </div>
+
+                    <div class="stat-card glass-panel">
+                        <div class="stat-card-top">
+                            <h3>Best Category</h3>
+                            <div class="stat-icon">◇</div>
+                        </div>
+                        <p>{{ report.best_category }}</p>
+                    </div>
+
+                    <div class="stat-card glass-panel">
+                        <div class="stat-card-top">
+                            <h3>Best Region</h3>
+                            <div class="stat-icon">⌖</div>
+                        </div>
+                        <p>{{ report.best_region }}</p>
+                    </div>
+                </div>
+            </section>
+
+            {% if insights %}
+            <section class="insights-card glass-panel">
+                <h2 class="section-title">Business Insights</h2>
+
+                <div class="insight-list">
+                    <div class="insight-item">
+                        <div class="insight-icon">↗</div>
+                        <div>
+                            <strong>Top Revenue Product</strong>
+                            <p>{{ insights.top_product.product }} generated {{ insights.top_product.revenue }} in
+                                revenue.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon">↘</div>
+                        <div>
+                            <strong>Lowest Revenue Product</strong>
+                            <p>{{ insights.low_product.product }} generated only {{ insights.low_product.revenue }} in
+                                revenue.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon">⌖</div>
+                        <div>
+                            <strong>Best Performing Region</strong>
+                            <p>{{ insights.best_region.region }} generated {{ insights.best_region.revenue }} in
+                                revenue.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon">!</div>
+                        <div>
+                            <strong>Weakest Region</strong>
+                            <p>{{ insights.weak_region.region }} generated {{ insights.weak_region.revenue }} in
+                                revenue.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon">▦</div>
+                        <div>
+                            <strong>Best Sales Month</strong>
+                            <p>{{ insights.best_month.month }} generated {{ insights.best_month.revenue }} in revenue.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon">✓</div>
+                        <div>
+                            <strong>Restock Suggestion</strong>
+                            <p>Consider keeping more stock of {{ insights.top_product.product }} because it is
+                                generating the highest revenue.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if charts %}
+            <section class="charts-section glass-panel">
+                <h2 class="section-title">Sales Visualizations</h2>
+
+                <div class="charts-grid">
+                    <div class="chart-card chart-loading" data-chart="monthly">
+                        <div class="chart-loader">
+                            <div class="chart-spinner"></div>
+                            <span>Loading chart...</span>
+                        </div>
+
+                        <div class="chart-content">
+                            {{ charts.monthly_sales | safe }}
+                        </div>
+                    </div>
+
+                    <div class="chart-card chart-loading" data-chart="bar">
+                        <div class="chart-loader">
+                            <div class="chart-spinner"></div>
+                            <span>Loading chart...</span>
+                        </div>
+
+                        <div class="chart-content">
+                            {{ charts.top_products | safe }}
+                        </div>
+                    </div>
+
+                    <div class="chart-card chart-loading" data-chart="bar">
+                        <div class="chart-loader">
+                            <div class="chart-spinner"></div>
+                            <span>Loading chart...</span>
+                        </div>
+
+                        <div class="chart-content">
+                            {{ charts.category_sales | safe }}
+                        </div>
+                    </div>
+
+                    <div class="chart-card chart-loading" data-chart="bar">
+                        <div class="chart-loader">
+                            <div class="chart-spinner"></div>
+                            <span>Loading chart...</span>
+                        </div>
+
+                        <div class="chart-content">
+                            {{ charts.region_sales | safe }}
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="records-card glass-panel">
+                <h2 class="section-title">Saved Sales Records</h2>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Region</th>
+                            <th>Total Sales</th>
+                            <th>Month</th>
+                        </tr>
+
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record.date }}</td>
+                            <td>{{ record.product }}</td>
+                            <td>{{ record.category }}</td>
+                            <td>{{ record.quantity }}</td>
+                            <td>{{ record.price }}</td>
+                            <td>{{ record.region }}</td>
+                            <td>{{ record.total_sales }}</td>
+                            <td>{{ record.month }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        function resizeOneChart(card) {
+            if (!window.Plotly) return;
+
+            const chart = card.querySelector(".plotly-graph-div");
+            if (!chart) return;
+
+            const cardWidth = card.clientWidth;
+            const chartType = card.dataset.chart;
+            const isMobile = window.innerWidth <= 520;
+
+            let chartHeight = chartType === "monthly" ? 360 : 360;
+            let leftMargin = chartType === "monthly" ? 58 : 100;
+            let bottomMargin = chartType === "monthly" ? 55 : 45;
+
+            if (isMobile) {
+                chartHeight = chartType === "monthly" ? 300 : 325;
+                leftMargin = chartType === "monthly" ? 42 : 72;
+                bottomMargin = chartType === "monthly" ? 62 : 45;
+            }
+
+            Plotly.relayout(chart, {
+                width: cardWidth,
+                height: chartHeight,
+                autosize: true,
+                "margin.l": leftMargin,
+                "margin.r": 20,
+                "margin.t": 55,
+                "margin.b": bottomMargin,
+                "font.size": isMobile ? 10 : 12,
+                "title.font.size": isMobile ? 15 : 17,
+                "xaxis.tickfont.size": isMobile ? 9 : 11,
+                "yaxis.tickfont.size": isMobile ? 9 : 11,
+                "xaxis.tickangle": chartType === "monthly" ? -35 : 0
+            });
+
+            Plotly.Plots.resize(chart);
+        }
+
+        function isChartRendered(chart) {
+            if (!chart) return false;
+
+            const svg = chart.querySelector("svg.main-svg");
+            const fullLayout = chart._fullLayout;
+
+            return Boolean(svg && fullLayout);
+        }
+
+        function markChartReady(card) {
+            resizeOneChart(card);
+            card.classList.remove("chart-loading");
+            card.classList.add("chart-ready");
+        }
+
+        function initChartLoaders() {
+            document.querySelectorAll(".chart-card").forEach(function (card) {
+                const chart = card.querySelector(".plotly-graph-div");
+
+                if (!chart) return;
+
+                if (typeof chart.on === "function") {
+                    chart.on("plotly_afterplot", function () {
+                        if (isChartRendered(chart)) {
+                            markChartReady(card);
+                        }
+                    });
+                }
+
+                const checkInterval = setInterval(function () {
+                    if (isChartRendered(chart)) {
+                        clearInterval(checkInterval);
+                        markChartReady(card);
+                    }
+                }, 150);
+            });
+        }
+
+        window.addEventListener("load", function () {
+            initChartLoaders();
+        });
+
+        window.addEventListener("resize", function () {
+            document.querySelectorAll(".chart-card.chart-ready").forEach(function (card) {
+                setTimeout(function () {
+                    resizeOneChart(card);
+                }, 150);
+            });
+        });
+    </script>
+
+    <script>
+        function resizeDashboardCharts() {
+            if (!window.Plotly) {
+                return;
+            }
+
+            document.querySelectorAll(".chart-card").forEach(function (card) {
+                const chart = card.querySelector(".plotly-graph-div");
+
+                if (!chart) {
+                    return;
+                }
+
+                const cardWidth = card.clientWidth;
+                const chartType = card.dataset.chart;
+                const isMobile = window.innerWidth <= 520;
+
+                let chartHeight = 360;
+                let leftMargin = 80;
+                let bottomMargin = 45;
+
+                if (chartType === "monthly") {
+                    chartHeight = isMobile ? 300 : 360;
+                    leftMargin = isMobile ? 42 : 58;
+                    bottomMargin = isMobile ? 62 : 55;
+                } else {
+                    chartHeight = isMobile ? 325 : 360;
+                    leftMargin = isMobile ? 72 : 100;
+                    bottomMargin = 45;
+                }
+
+                Plotly.relayout(chart, {
+                    width: cardWidth,
+                    height: chartHeight,
+                    autosize: true,
+                    "margin.l": leftMargin,
+                    "margin.r": 20,
+                    "margin.t": 55,
+                    "margin.b": bottomMargin,
+                    "font.size": isMobile ? 10 : 12,
+                    "title.font.size": isMobile ? 15 : 17,
+                    "xaxis.tickfont.size": isMobile ? 9 : 11,
+                    "yaxis.tickfont.size": isMobile ? 9 : 11,
+                    "xaxis.tickangle": chartType === "monthly" ? -35 : 0
+                });
+
+                Plotly.Plots.resize(chart);
+            });
+        }
+
+        window.addEventListener("load", function () {
+            setTimeout(resizeDashboardCharts, 600);
+        });
+
+        window.addEventListener("resize", function () {
+            setTimeout(resizeDashboardCharts, 200);
+        });
+    </script>
+
+    <script>
+        function fixResponsiveCharts() {
+            if (!window.Plotly) {
+                return;
+            }
+
+            const isMobile = window.innerWidth <= 700;
+
+            document.querySelectorAll(".chart-card").forEach(function (card) {
+                const chart = card.querySelector(".plotly-graph-div");
+
+                if (!chart) {
+                    return;
+                }
+
+                const chartType = card.dataset.chart;
+
+                if (isMobile) {
+                    Plotly.relayout(chart, {
+                        "height": chartType === "monthly" ? 300 : 325,
+                        "margin.l": chartType === "monthly" ? 38 : 70,
+                        "margin.r": 4,
+                        "margin.t": 46,
+                        "margin.b": chartType === "monthly" ? 54 : 34,
+                        "font.size": 10,
+                        "title.font.size": 15,
+                        "xaxis.tickfont.size": 9,
+                        "yaxis.tickfont.size": 9,
+                        "xaxis.tickangle": chartType === "monthly" ? -35 : 0
+                    });
+                } else {
+                    Plotly.relayout(chart, {
+                        "autosize": true,
+                        "height": chartType === "monthly" ? 315 : 340,
+                        "margin.l": chartType === "monthly" ? 42 : 82,
+                        "margin.r": 8,
+                        "margin.t": 52,
+                        "margin.b": chartType === "monthly" ? 55 : 38,
+                        "font.size": 11,
+                        "title.font.size": 16
+                    });
+                }
+
+                Plotly.Plots.resize(chart);
+            });
+        }
+
+        window.addEventListener("load", function () {
+            setTimeout(fixResponsiveCharts, 500);
+        });
+
+        window.addEventListener("resize", function () {
+            setTimeout(fixResponsiveCharts, 150);
+        });
+    </script>
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+</body>
+
+</html>
